@@ -1,0 +1,11 @@
+[phases.setup]
+nixPkgs = ["nodejs_20"]
+
+[phases.install]
+cmds = ["npm install"]
+
+[phases.build]
+cmds = ["cd client && npx vite build --outDir ../server/client-dist"]
+
+[start]
+cmd = "cd server && npx tsx src/index.ts"
