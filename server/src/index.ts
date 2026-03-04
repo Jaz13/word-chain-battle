@@ -4,6 +4,7 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { existsSync } from 'fs';
 import cors from 'cors';
+import compression from 'compression';
 import { CONFIG } from './config.js';
 import { dictionary } from './dictionary/DictionaryService.js';
 import { leaderboard } from './leaderboard/LeaderboardStore.js';
@@ -17,6 +18,10 @@ async function main() {
   await leaderboard.initialize();
 
   const app = express();
+
+  // Gzip compression — must be first middleware
+  app.use(compression());
+
   app.use(cors({ origin: CONFIG.CORS_ORIGIN }));
   app.use(express.json());
 
@@ -35,7 +40,14 @@ async function main() {
   // Serve built client static files in production
   const clientDist = join(__dirname, '../client-dist');
   if (existsSync(clientDist)) {
-    app.use(express.static(clientDist));
+    // Cache hashed assets for 1 year, index.html for 0
+    app.use('/assets', express.static(join(clientDist, 'assets'), {
+      maxAge: '1y',
+      immutable: true,
+    }));
+    app.use(express.static(clientDist, {
+      maxAge: 0,
+    }));
     // SPA fallback — serve index.html for all non-API routes
     app.get('*', (_req, res) => {
       res.sendFile(join(clientDist, 'index.html'));
