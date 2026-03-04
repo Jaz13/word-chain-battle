@@ -10,7 +10,7 @@ import { PowerUpBar } from '../components/game/PowerUpBar';
 
 export function GamePage() {
   const navigate = useNavigate();
-  const { state } = useGame();
+  const { state, dispatch } = useGame();
   const gs = state.gameState;
 
   // Navigate to results when match ends
@@ -20,6 +20,23 @@ export function GamePage() {
       return () => clearTimeout(timer);
     }
   }, [gs?.phase, navigate]);
+
+  // Safety: auto-clear countdown after 5 seconds in case server event is missed
+  useEffect(() => {
+    if (state.countdown !== null && state.countdown > 0) {
+      const safety = setTimeout(() => {
+        dispatch({ type: 'SET_COUNTDOWN', count: null });
+      }, 5000);
+      return () => clearTimeout(safety);
+    }
+  }, [state.countdown, dispatch]);
+
+  // Clear countdown when game phase changes to TURN_ACTIVE
+  useEffect(() => {
+    if (gs?.phase === 'TURN_ACTIVE' && state.countdown !== null) {
+      dispatch({ type: 'SET_COUNTDOWN', count: null });
+    }
+  }, [gs?.phase, state.countdown, dispatch]);
 
   if (!gs) {
     return (
@@ -51,6 +68,7 @@ export function GamePage() {
       width: '100%',
       padding: '16px',
       gap: '12px',
+      position: 'relative',
     }}>
       {/* Header: Round info */}
       <div style={{

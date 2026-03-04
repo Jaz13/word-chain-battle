@@ -114,7 +114,9 @@ export class GameRoom {
       count--;
       if (count <= 0) {
         clearInterval(interval);
-        this.startRound();
+        // Clear countdown overlay before starting round
+        this.io.to(this.roomCode).emit('game:countdown', { count: 0 });
+        setTimeout(() => this.startRound(), 100);
       } else {
         this.io.to(this.roomCode).emit('game:countdown', { count });
       }

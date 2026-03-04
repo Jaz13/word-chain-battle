@@ -45,7 +45,7 @@ export function useSocket() {
     });
 
     socket.on('game:countdown', ({ count }) => {
-      dispatch({ type: 'SET_COUNTDOWN', count });
+      dispatch({ type: 'SET_COUNTDOWN', count: count > 0 ? count : null });
     });
 
     socket.on('game:started', ({ state }) => {
